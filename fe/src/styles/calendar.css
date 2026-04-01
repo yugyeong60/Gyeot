@@ -1,0 +1,174 @@
+/* Stunning Premium Dashboard Calendar - Counselor Edition */
+:root {
+    --cal-primary: #03346C;
+    --cal-primary-hover: #011E4F;
+    --cal-accent: #5A8AB2;
+    --cal-bg: rgba(255, 255, 255, 0.4);
+    --cal-glass: rgba(255, 255, 255, 0.2);
+    --cal-border: rgba(255, 255, 255, 0.5);
+    --cal-text: #011E4F;
+    --cal-text-muted: #5A8AB2;
+    --cal-sunday: #EF4444;
+    --cal-saturday: #3B82F6;
+}
+
+.counselor-calendar {
+    width: 100%;
+    max-width: 380px;
+    margin: 0 auto;
+}
+
+.counselor-calendar .rdp {
+    --rdp-cell-size: 44px;
+    --rdp-accent-color: var(--cal-primary);
+    margin: 0;
+    font-family: 'Inter', sans-serif;
+}
+
+/* Caption - Month/Year */
+.counselor-calendar .rdp-caption {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 1rem 1.5rem 1rem;
+}
+
+.counselor-calendar .rdp-caption_label {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--cal-primary);
+    letter-spacing: -0.04em;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+/* Nav Buttons */
+.counselor-calendar .rdp-nav_button {
+    width: 38px;
+    height: 38px;
+    background: white;
+    border: 1px solid var(--cal-border);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--cal-primary);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+}
+
+.counselor-calendar .rdp-nav_button:hover {
+    background: var(--cal-primary);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 15px -3px rgba(3, 52, 108, 0.2);
+}
+
+/* Weekday Labels */
+.counselor-calendar .rdp-head_cell {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--cal-text-muted);
+    opacity: 0.6;
+    padding-bottom: 1.25rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.counselor-calendar .rdp-head_cell:first-child {
+    color: var(--cal-sunday);
+}
+
+.counselor-calendar .rdp-head_cell:last-child {
+    color: var(--cal-saturday);
+}
+
+/* Day Cells */
+.counselor-calendar .rdp-cell {
+    padding: 5px;
+}
+
+.counselor-calendar .rdp-day {
+    width: 38px;
+    height: 38px;
+    border-radius: 16px;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--cal-text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    background: transparent;
+    cursor: pointer;
+    border: 2px solid transparent;
+}
+
+/* Clickable day styles */
+.counselor-calendar .rdp-day:hover:not(.rdp-day_selected):not(.rdp-day_outside) {
+    background: white;
+    color: var(--cal-primary);
+    transform: translateY(-3px);
+    box-shadow: 0 12px 20px -5px rgba(0, 0, 0, 0.08);
+    border-color: var(--cal-glass);
+    z-index: 10;
+}
+
+/* Selected State - Premium Gradient */
+.counselor-calendar .rdp-day_selected {
+    background: linear-gradient(135deg, #03346C 0%, #5A8AB2 100%) !important;
+    color: white !important;
+    font-weight: 700;
+    box-shadow: 0 10px 25px rgba(3, 52, 108, 0.35);
+    transform: scale(1.1);
+    z-index: 5;
+}
+
+/* Today State */
+.counselor-calendar .rdp-day_today:not(.rdp-day_selected) {
+    background: rgba(3, 52, 108, 0.05);
+    border: 2px solid var(--cal-primary);
+    color: var(--cal-primary);
+    font-weight: 800;
+}
+
+/* Booked Indicators - Enhanced Highlight Area */
+.counselor-calendar .rdp-day.booked-day:not(.rdp-day_selected) {
+    background: rgba(90, 138, 178, 0.12);
+    border: 1.5px solid rgba(90, 138, 178, 0.3);
+    color: var(--cal-primary);
+}
+
+.counselor-calendar .rdp-day.booked-day:not(.rdp-day_selected):hover {
+    background: rgba(90, 138, 178, 0.2);
+    border-color: var(--cal-primary);
+}
+
+/* Weekends Text Color */
+.counselor-calendar .rdp-tbody tr td:first-child .rdp-day:not(.rdp-day_selected):not(.rdp-day_outside) {
+    color: var(--cal-sunday);
+}
+
+.counselor-calendar .rdp-tbody tr td:last-child .rdp-day:not(.rdp-day_selected):not(.rdp-day_outside) {
+    color: var(--cal-saturday);
+}
+
+/* Outside / Disabled */
+.counselor-calendar .rdp-day_outside {
+    opacity: 0.15;
+    filter: blur(0.5px);
+}
+
+/* Grid & Table Styles */
+.counselor-calendar .rdp-table {
+    max-width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+/* Hover effects for rows */
+.counselor-calendar .rdp-tbody tr:hover {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+}

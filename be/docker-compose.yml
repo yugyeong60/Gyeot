@@ -1,0 +1,79 @@
+services:
+  spring:
+    build: .
+    image: spring-app:latest
+    container_name: spring-container
+    ports:
+      - "${PORT}:8080"
+
+    env_file:
+      - .env
+
+    environment:
+      - SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE=5
+
+      # 1. Database (Spring Boot 기본 변수명에 매핑)
+      - SPRING_DATASOURCE_URL=${DB_URL}
+      - SPRING_DATASOURCE_USERNAME=${DB_USERNAME}
+      - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD}
+
+      # 2. Redis (컨테이너 내부 연결용 고정값)
+      - SPRING_DATA_REDIS_HOST=myredis
+      - SPRING_DATA_REDIS_PORT=6379
+
+      # 3. Google OAuth
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
+      - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}
+      - GOOGLE_REDIRECT_URI=${GOOGLE_REDIRECT_URI}
+
+      # 4. Kakao OAuth
+      - KAKAO_CLIENT_ID=${KAKAO_CLIENT_ID}
+      - KAKAO_REDIRECT_URI=${KAKAO_REDIRECT_URI}
+      - KAKAO_CLIENT_SECRET=${KAKAO_CLIENT_SECRET}
+
+      # 5. Naver OAuth
+      - NAVER_CLIENT_ID=${NAVER_CLIENT_ID}
+      - NAVER_CLIENT_SECRET=${NAVER_CLIENT_SECRET}
+      - NAVER_REDIRECT_URI=${NAVER_REDIRECT_URI}
+
+      # 6. AWS S3
+      - AWS_ACCESS_KEY=${AWS_ACCESS_KEY}
+      - AWS_SECRET_KEY=${AWS_SECRET_KEY}
+      - AWS_REGION=${AWS_REGION}
+      - S3_BUCKET_NAME=${S3_BUCKET_NAME}
+
+      # 7. Security / LiveKit
+      - JWT_SECRET=${JWT_SECRET}
+      - LIVEKIT_API_KEY=${LIVEKIT_API_KEY}
+      - LIVEKIT_API_SECRET=${LIVEKIT_API_SECRET}
+
+      - SPRING_PROFILES_ACTIVE=prod
+      - JAVA_TOOL_OPTIONS=-Dspring.jpa.hibernate.ddl-auto=update -Djava.security.egd=file:/dev/./urandom
+
+
+
+    depends_on:
+      - myredis
+
+    networks:
+      - be_net
+    restart: unless-stopped
+
+  # 2. Redis
+  myredis:
+    image: redis:alpine
+    container_name: beredis-test
+    ports:
+      - "6380:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - be_net
+    restart: unless-stopped
+
+networks:
+  be_net:
+    driver: bridge
+
+volumes:
+  redis_data:

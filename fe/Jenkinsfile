@@ -1,0 +1,107 @@
+pipeline {
+    agent any
+
+    environment {
+        DOCKER_IMAGE = "front-app"
+        CONTAINER_NAME = "front-container"
+        HOST_PORT = "5000"
+        
+        // ✅ Vite 빌드 시 주입될 환경 변수 리스트
+        VITE_APP_SERVER_URL = "https://i14a308.p.ssafy.io/be"
+        VITE_APP_LIVEKIT_URL = "wss://i14a308.p.ssafy.io/livekit"
+        VITE_APP_AI_SERVER_URL = "https://i14a308.p.ssafy.io/ai"
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                echo '📦 Checking out code...'
+                checkout scm
+            }
+        }
+
+        stage('Prepare Build') {
+            steps {
+                script {
+                    echo '🧹 Cleaning up old build artifacts...'
+                    // 로컬에 남아있을지 모를 dist 폴더 삭제 (캐시 꼬임 방지)
+                    sh 'rm -rf dist'
+                }
+            }
+        }
+
+        stage('Build Docker Image') {
+            steps {
+                script {
+                    echo "🔨 Building Docker image (No-Cache) for branch: ${env.BRANCH_NAME}"
+                    // ✅ --no-cache 추가: 레이어 캐시를 무시하고 처음부터 빌드하여 반영 확실히 함
+                    sh """
+                        docker build --no-cache \
+                        --build-arg VITE_APP_SERVER_URL=${VITE_APP_SERVER_URL} \
+                        --build-arg VITE_APP_LIVEKIT_URL=${VITE_APP_LIVEKIT_URL} \
+                        --build-arg VITE_APP_AI_SERVER_URL=${VITE_APP_AI_SERVER_URL} \
+                        -t ${DOCKER_IMAGE}:${BUILD_NUMBER} .
+                    """
+                }
+            }
+        }
+
+        stage('Stop Old Container') {
+            when { branch 'develop-fe' }
+            steps {
+                script {
+                    echo '🛑 Stopping old container...'
+                    sh "docker stop ${CONTAINER_NAME} || true"
+                    sh "docker rm ${CONTAINER_NAME} || true"
+                }
+            }
+        }
+
+        stage('Deploy') {
+            when { branch 'develop-fe' }
+            steps {
+                script {
+                    echo "🚀 Deploying version ${BUILD_NUMBER}..."
+                    sh """
+                        docker run -d \
+                        --name ${CONTAINER_NAME} \
+                        -p ${HOST_PORT}:80 \
+                        --restart unless-stopped \
+                        ${DOCKER_IMAGE}:${BUILD_NUMBER}
+                    """
+                }
+            }
+        }
+
+        stage('Health Check') {
+            when { branch 'develop-fe' }
+            steps {
+                script {
+                    echo '🏥 Checking container health...'
+                    retry(5) {
+                        sleep(time: 10, unit: 'SECONDS')
+                        sh "curl -f http://172.17.0.1:${HOST_PORT} || curl -f http://localhost:${HOST_PORT}"
+                    }
+                }
+            }
+        }
+
+        stage('Cleanup Old Images') {
+            when { branch 'develop-fe' }
+            steps {
+                script {
+                    sh 'docker image prune -f'
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            echo "✅ Deployment Successful! (Build: ${env.BUILD_NUMBER})"
+        }
+        failure {
+            echo "❌ Deployment Failed!"
+        }
+    }
+}

@@ -1,0 +1,7 @@
+# application.yml
+spring:
+  profiles:
+    active: local  # 기본값은 local (로컬 개발용)
+
+  application:
+    name: a308

@@ -1,0 +1,83 @@
+pipeline {
+    agent any
+
+    environment {
+        OPENAI_API_KEY = credentials('openai-api-key')
+        OPENAI_BASE_URL = 'https://gms.ssafy.io/gmsapi/api.openai.com/v1'
+    }
+
+    stages {
+        stage('AI Pipeline') {
+            when {
+                anyOf {
+                    changeset '**' 
+                    branch 'develop-ai'
+                }
+            }
+            stages {
+                stage('AI Build Check') {
+                    steps {
+                        script {
+                            echo "🏗️ [Test] Docker Build Check..."
+                            sh 'docker build -t crewup-ai-test .'
+                            sh 'docker rmi crewup-ai-test || true'
+                        }
+                    }
+                }
+
+                stage('AI Deploy') {
+                    when { branch 'develop-ai' }
+                    steps {
+                        script {
+                            echo "🚀 [Deploy] Starting Deployment..."
+                            
+                            // 기존 컨테이너 및 이미지 정리
+                            sh 'docker stop a308 || true'
+                            sh 'docker rm a308 || true'
+                            sh 'docker rmi crewup-ai || true'
+                            
+                            // 빌드
+                            sh 'docker build -t crewup-ai .'
+
+                            // ✅ 수정됨: 포트 매핑 80->8000으로 변경 (호스트 8000 : 컨테이너 8000)
+                            sh '''
+                                docker run -d \
+                                  --name a308 \
+                                  -p 8000:8000 \
+                                  -e OPENAI_API_KEY=${OPENAI_API_KEY} \
+                                  -e OPENAI_BASE_URL=${OPENAI_BASE_URL} \
+                                  --restart unless-stopped \
+                                  crewup-ai
+                            '''
+                        }
+                    }
+                }
+                
+                stage('Health Check') {
+                    when { branch 'develop-ai' }
+                    steps {
+                        script {
+                            echo "🏥 [Health Check] Verifying deployment..."
+                            sh '''
+                                sleep 5
+                                docker logs --tail 20 a308
+                                curl http://localhost:8000 || echo "Health check failed"
+                            '''
+                        }
+                    }
+                }
+            }
+        }
+    }
+    
+    post {
+        success {
+            echo '✅ Deployment successful!'
+            echo '🌐 https://i14a308.p.ssafy.io/ai/'
+        }
+        failure {
+            echo '❌ Deployment failed!'
+            sh 'docker logs a308 || true'
+        }
+    }
+}

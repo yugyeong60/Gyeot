@@ -1,0 +1,39 @@
+가중치 관리 폴더# 웹 프레임워크 및 서버 실행
+fastapi==0.128.0
+uvicorn==0.40.0
+python-multipart==0.0.22
+python-dotenv==1.2.1
+
+# AI 모델 실행 (YOLOv5 & Transformers)
+torch==2.9.1
+torchvision==0.24.1
+yolov5==7.0.14
+ultralytics==8.4.7
+transformers==4.57.6
+pillow==12.1.0
+numpy==2.4.0
+pandas==2.3.3
+
+# 이미지 처리 (서버용은 headless 추천)
+opencv-python-headless==4.10.0.84
+
+# API 연동 (GPT)
+openai==2.15.0
+httpx==0.28.1
+pydantic==2.12.5
+
+#### ------- 여기서부터 chat requirements
+# 최신 FastAPI 대신, Pydantic v1을 지원하는 마지막 안정 버전을 씁니다.
+fastapi==0.104.1
+uvicorn==0.24.0
+pydantic==1.10.13
+python-multipart
+
+# --- AI 모델 (기존 환경 유지) ---
+# RoBERTa를 돌리기 위한 최소 요구사항
+# 이미 깔려있을 수도 있지만, 확실하게 호환되는 버전을 명시합니다.
+transformers==4.30.2
+# torch는 이미 이미지에 깔린 걸 씁니다 (설치 목록에서 제외)
+
+# --- 기타 유틸 ---
+python-dotenv

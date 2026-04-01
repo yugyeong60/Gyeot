@@ -1,0 +1,59 @@
+# [ Spring Boot Default ]
+HELP.md
+.gradle
+build/
+bin/
+!gradle/wrapper/gradle-wrapper.jar
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+# [ STS / Eclipse ]
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+# [ IntelliJ IDEA ]
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+/out/
+# 인텔리제이 프로젝트 설정 파일 중 공유하면 안 되는 파일들
+.idea/libraries/
+.idea/modules.xml
+.idea/workspace.xml
+.idea/tasks.xml
+.idea/datasources.local.xml
+
+# [ VS Code ]
+.vscode/
+
+# [ Build Tools ]
+.mvn/
+target/
+
+# [ macOS ]
+# 맥 유저이시므로 꼭 필요합니다.
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# [ Local Environment & Secrets ]
+# 보안을 위해 API 키(S3), DB 비밀번호 등이 담긴 파일은 절대 올리지 않습니다.
+.env
+.env.local
+
+# [ Logs ]
+*.log
+logs/
+
+# [ OS specific ]
+Thumbs.db
+db.lock
+/src/main/resources/application.properties
+/src/main/resources/application-lical.properties
